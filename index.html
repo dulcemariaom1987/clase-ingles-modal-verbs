@@ -1,0 +1,1202 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Modal Verbs · CAN · SHOULD · MUST</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#080C14;
+  --surface:#0D1526;
+  --surface2:#111E35;
+  --border:#1E3050;
+  --neon-g:#00FF88;   --neon-g-dim:rgba(0,255,136,.15);
+  --neon-b:#00CFFF;   --neon-b-dim:rgba(0,207,255,.15);
+  --neon-p:#BF5FFF;   --neon-p-dim:rgba(191,95,255,.15);
+  --neon-y:#FFD700;   --neon-y-dim:rgba(255,215,0,.12);
+  --neon-r:#FF4D6D;   --neon-r-dim:rgba(255,77,109,.13);
+  --white:#EFF6FF;    --muted:#5E7A9A;
+}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--white);min-height:100vh;overflow-x:hidden}
+
+/* scanline overlay */
+body::before{content:'';position:fixed;inset:0;
+  background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,.05) 2px,rgba(0,0,0,.05) 4px);
+  pointer-events:none;z-index:0}
+
+/* ── HEADER ── */
+.hdr{background:rgba(8,12,20,.95);backdrop-filter:blur(14px);padding:12px 20px;
+  display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:300;
+  border-bottom:2px solid var(--neon-g);box-shadow:0 0 20px rgba(0,255,136,.15)}
+.logo{font-family:'Orbitron',monospace;font-size:1rem;color:var(--neon-g);letter-spacing:2px;
+  text-shadow:0 0 10px rgba(0,255,136,.6)}
+.clk{font-family:'Orbitron',monospace;font-size:1rem;background:transparent;
+  border:2px solid var(--neon-g);color:var(--neon-g);padding:5px 14px;border-radius:4px;
+  letter-spacing:2px;text-shadow:0 0 8px rgba(0,255,136,.5);box-shadow:0 0 12px rgba(0,255,136,.2);min-width:90px;text-align:center}
+
+/* ── PROGRESS ── */
+.pbar{height:4px;background:var(--border)}
+.pfil{height:100%;background:linear-gradient(90deg,var(--neon-g),var(--neon-b));transition:width .5s;
+  box-shadow:0 0 10px rgba(0,255,136,.5)}
+
+/* ── STEPS ── */
+.steps{background:rgba(8,12,20,.9);padding:7px 10px 9px;display:flex;justify-content:center;gap:4px;
+  flex-wrap:wrap;border-bottom:1px solid var(--border)}
+.st{display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;padding:2px 5px;border-radius:6px;transition:background .2s}
+.st:hover{background:rgba(0,255,136,.06)}
+.sdot{width:9px;height:9px;border-radius:50%;background:var(--border);transition:all .25s}
+.sdot.done{background:rgba(0,255,136,.5)}
+.sdot.active{background:var(--neon-g);transform:scale(1.6);box-shadow:0 0 10px var(--neon-g)}
+.slbl{font-size:.55rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;white-space:nowrap}
+.st:has(.sdot.active) .slbl{color:var(--neon-g)}
+
+/* ── LAYOUT ── */
+.wrap{max-width:860px;margin:0 auto;padding:20px 14px 100px;position:relative;z-index:1}
+.sec{display:none;animation:fadeUp .38s ease}
+.sec.active{display:block}
+@keyframes fadeUp{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── COVER ── */
+.cov{background:var(--surface);border-radius:18px;padding:44px 28px;position:relative;overflow:hidden;
+  border:1px solid var(--neon-g);box-shadow:0 0 40px rgba(0,255,136,.12),inset 0 0 60px rgba(0,0,0,.5)}
+.cov-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(0,255,136,.05) 1px,transparent 1px),
+  linear-gradient(90deg,rgba(0,255,136,.05) 1px,transparent 1px);background-size:40px 40px;pointer-events:none}
+.cov-glow{position:absolute;width:400px;height:400px;border-radius:50%;
+  background:radial-gradient(circle,rgba(0,255,136,.1) 0%,transparent 70%);top:-150px;right:-100px;pointer-events:none}
+.cov-tag{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--neon-g);color:var(--neon-g);
+  font-size:.75rem;font-weight:700;padding:5px 14px;border-radius:3px;letter-spacing:2px;
+  text-transform:uppercase;margin-bottom:15px;position:relative;z-index:1;
+  text-shadow:0 0 8px rgba(0,255,136,.5);box-shadow:0 0 10px rgba(0,255,136,.1)}
+.cov-title{font-family:'Orbitron',monospace;font-size:2.6rem;line-height:1.1;margin-bottom:10px;
+  position:relative;z-index:1;font-weight:900}
+.cov-title .t-can{color:var(--neon-g);text-shadow:0 0 20px rgba(0,255,136,.7)}
+.cov-title .t-sho{color:var(--neon-b);text-shadow:0 0 20px rgba(0,207,255,.7)}
+.cov-title .t-mus{color:var(--neon-p);text-shadow:0 0 20px rgba(191,95,255,.7)}
+.cov-sub{font-size:.97rem;color:rgba(239,246,255,.6);font-weight:500;max-width:480px;
+  line-height:1.75;margin-bottom:24px;position:relative;z-index:1}
+.badges{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:24px;position:relative;z-index:1}
+.badge{border:1px solid var(--border);color:var(--muted);padding:5px 14px;border-radius:3px;font-size:.78rem;font-weight:600;letter-spacing:.5px}
+.cov-list{background:rgba(0,0,0,.3);border:1px solid var(--border);border-radius:10px;padding:16px 20px;position:relative;z-index:1}
+.cov-list h3{font-family:'Orbitron',monospace;color:var(--neon-y);font-size:.78rem;text-transform:uppercase;letter-spacing:2px;margin-bottom:12px}
+.crow{display:flex;align-items:center;gap:12px;padding:7px 0;border-bottom:1px solid rgba(255,255,255,.05);font-weight:600;font-size:.85rem;color:rgba(239,246,255,.65)}
+.crow:last-child{border-bottom:none}
+.cico{width:30px;height:30px;border-radius:6px;background:rgba(255,255,255,.05);display:flex;align-items:center;justify-content:center;font-size:.85rem;flex-shrink:0}
+.cmin{margin-left:auto;font-size:.72rem;color:var(--muted);font-weight:700;letter-spacing:.5px}
+
+/* ── CARD ── */
+.card{background:var(--surface);border-radius:14px;padding:24px;margin-bottom:16px;border:1px solid var(--border)}
+
+/* ── SECTION HEAD ── */
+.sh{display:flex;align-items:flex-start;gap:14px;margin-bottom:20px}
+.shico{width:50px;height:50px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.5rem;flex-shrink:0;border:1px solid var(--border)}
+.shmeta{font-size:.65rem;font-weight:700;text-transform:uppercase;letter-spacing:2px;color:var(--muted);margin-bottom:3px}
+.shtitle{font-family:'Orbitron',monospace;font-size:1.6rem;font-weight:900;line-height:1.2}
+
+/* ── INFO BOXES ── */
+.box{border-radius:8px;padding:14px 17px;margin:12px 0;font-size:.92rem;line-height:1.82;font-weight:500;border-left:3px solid}
+.bx-g{background:var(--neon-g-dim);border-color:var(--neon-g);color:rgba(239,246,255,.9)}
+.bx-b{background:var(--neon-b-dim);border-color:var(--neon-b);color:rgba(239,246,255,.9)}
+.bx-p{background:var(--neon-p-dim);border-color:var(--neon-p);color:rgba(239,246,255,.9)}
+.bx-y{background:var(--neon-y-dim);border-color:var(--neon-y);color:rgba(239,246,255,.9)}
+.bx-r{background:var(--neon-r-dim);border-color:var(--neon-r);color:rgba(239,246,255,.9)}
+
+/* ── MODAL VERB CARDS ── */
+.modal-hero{border-radius:12px;padding:20px;margin-bottom:14px;border:1px solid;position:relative;overflow:hidden;cursor:pointer;transition:all .2s}
+.modal-hero:hover{transform:translateY(-2px)}
+.mh-g{background:var(--neon-g-dim);border-color:var(--neon-g);box-shadow:0 0 20px rgba(0,255,136,.08)}
+.mh-b{background:var(--neon-b-dim);border-color:var(--neon-b);box-shadow:0 0 20px rgba(0,207,255,.08)}
+.mh-p{background:var(--neon-p-dim);border-color:var(--neon-p);box-shadow:0 0 20px rgba(191,95,255,.08)}
+.mh-glow{position:absolute;width:200px;height:200px;border-radius:50%;pointer-events:none;top:-60px;right:-60px;opacity:.15}
+.mh-g .mh-glow{background:var(--neon-g)}
+.mh-b .mh-glow{background:var(--neon-b)}
+.mh-p .mh-glow{background:var(--neon-p)}
+.mh-word{font-family:'Orbitron',monospace;font-size:2rem;font-weight:900;margin-bottom:6px;position:relative;z-index:1}
+.mh-g .mh-word{color:var(--neon-g);text-shadow:0 0 15px rgba(0,255,136,.6)}
+.mh-b .mh-word{color:var(--neon-b);text-shadow:0 0 15px rgba(0,207,255,.6)}
+.mh-p .mh-word{color:var(--neon-p);text-shadow:0 0 15px rgba(191,95,255,.6)}
+.mh-def{font-size:.88rem;font-weight:700;color:rgba(239,246,255,.7);margin-bottom:8px;position:relative;z-index:1}
+.mh-use{font-size:.82rem;color:rgba(239,246,255,.55);position:relative;z-index:1}
+.mh-spk{position:absolute;top:12px;right:14px;font-size:.72rem;font-weight:700;
+  border:1px solid rgba(255,255,255,.2);padding:3px 10px;border-radius:12px;color:rgba(255,255,255,.45);z-index:1}
+
+/* ── EXAMPLE ROWS ── */
+.ex-grid{display:flex;flex-direction:column;gap:8px;margin:10px 0}
+.ex-row{background:rgba(0,0,0,.25);border-radius:8px;padding:12px 14px;cursor:pointer;
+  border:1px solid rgba(255,255,255,.05);transition:all .18s;display:flex;align-items:flex-start;gap:10px}
+.ex-row:hover{border-color:rgba(255,255,255,.12);background:rgba(0,0,0,.35)}
+.ex-row.playing{border-color:var(--neon-g);background:rgba(0,255,136,.06)}
+.ex-spk{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;font-size:.8rem;margin-top:1px;transition:all .18s;border:1px solid rgba(255,255,255,.15);color:var(--muted)}
+.ex-row:hover .ex-spk{border-color:var(--neon-g);color:var(--neon-g)}
+.ex-row.playing .ex-spk{border-color:var(--neon-g);color:var(--neon-g);box-shadow:0 0 8px rgba(0,255,136,.4)}
+.ex-en{font-weight:700;font-size:.97rem;margin-bottom:3px}
+.mhg .ex-en{color:var(--neon-g)}.mhb .ex-en{color:var(--neon-b)}.mhp .ex-en{color:var(--neon-p)}
+.ex-es{font-size:.8rem;color:var(--muted);font-weight:600}
+
+/* ── COMPARISON TABLE ── */
+.ctable{width:100%;border-collapse:separate;border-spacing:0;border-radius:10px;overflow:hidden;margin:14px 0;border:1px solid var(--border)}
+.ctable thead tr{background:rgba(0,0,0,.5)}
+.ctable th{padding:12px 15px;font-family:'Orbitron',monospace;font-size:.72rem;letter-spacing:1.5px;text-transform:uppercase}
+.ctable th:nth-child(1){color:var(--muted)}
+.ctable th:nth-child(2){color:var(--neon-g)}
+.ctable th:nth-child(3){color:var(--neon-b)}
+.ctable th:nth-child(4){color:var(--neon-p)}
+.ctable td{padding:11px 15px;font-size:.88rem;font-weight:600;border-bottom:1px solid var(--border);
+  color:rgba(239,246,255,.8);vertical-align:top}
+.ctable tr:last-child td{border-bottom:none}
+.ctable tr:nth-child(even) td{background:rgba(255,255,255,.02)}
+.spkbtn{display:inline-flex;align-items:center;gap:4px;background:rgba(0,255,136,.08);
+  border:1px solid rgba(0,255,136,.2);color:var(--neon-g);padding:2px 9px;border-radius:10px;
+  font-size:.7rem;font-weight:700;cursor:pointer;margin-top:4px;transition:all .18s;letter-spacing:.5px}
+.spkbtn:hover{background:rgba(0,255,136,.18);box-shadow:0 0 8px rgba(0,255,136,.3)}
+.spkbtn.blue{background:rgba(0,207,255,.08);border-color:rgba(0,207,255,.2);color:var(--neon-b)}
+.spkbtn.blue:hover{background:rgba(0,207,255,.18)}
+.spkbtn.purple{background:rgba(191,95,255,.08);border-color:rgba(191,95,255,.2);color:var(--neon-p)}
+.spkbtn.purple:hover{background:rgba(191,95,255,.18)}
+
+/* ── AUDIO PLAYER ── */
+.aplayer{border-radius:12px;padding:20px 22px;margin:14px 0}
+.ap1{background:linear-gradient(135deg,rgba(0,255,136,.07),rgba(0,0,0,.2));border:1px solid rgba(0,255,136,.3);box-shadow:0 0 20px rgba(0,255,136,.06)}
+.ap2{background:linear-gradient(135deg,rgba(191,95,255,.07),rgba(0,0,0,.2));border:1px solid rgba(191,95,255,.3);box-shadow:0 0 20px rgba(191,95,255,.06)}
+.apl-title{font-family:'Orbitron',monospace;font-size:.95rem;font-weight:900;margin-bottom:2px;color:var(--white);letter-spacing:1px}
+.apl-sub{font-size:.8rem;color:var(--muted);font-weight:600;margin-bottom:14px}
+.aplctrl{display:flex;align-items:center;gap:13px}
+.pbtn{border:none;width:48px;height:48px;border-radius:50%;font-size:1.1rem;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:transform .18s,box-shadow .18s}
+.ap1 .pbtn{background:var(--neon-g);color:var(--bg);box-shadow:0 0 16px rgba(0,255,136,.5)}
+.ap2 .pbtn{background:var(--neon-p);color:white;box-shadow:0 0 16px rgba(191,95,255,.5)}
+.pbtn:hover{transform:scale(1.1)}.pbtn:active{transform:scale(.93)}
+.wf{flex:1;height:30px;display:flex;align-items:center;gap:2px}
+.wb{flex:1;border-radius:2px;height:5px;transition:height .15s}
+.ap1 .wb{background:rgba(0,255,136,.2)}.ap2 .wb{background:rgba(191,95,255,.2)}
+.wb.on{animation:wva 1s ease-in-out infinite alternate}
+@keyframes wva{from{height:3px}to{height:22px}}
+.wb:nth-child(1){animation-delay:0s}.wb:nth-child(2){animation-delay:.07s}.wb:nth-child(3){animation-delay:.14s}
+.wb:nth-child(4){animation-delay:.21s}.wb:nth-child(5){animation-delay:.28s}.wb:nth-child(6){animation-delay:.35s}
+.wb:nth-child(7){animation-delay:.42s}.wb:nth-child(8){animation-delay:.49s}.wb:nth-child(9){animation-delay:.56s}
+.wb:nth-child(10){animation-delay:.63s}.wb:nth-child(11){animation-delay:.7s}.wb:nth-child(12){animation-delay:.77s}
+.aplstat{font-size:.78rem;font-weight:700;min-width:80px;white-space:nowrap;color:var(--muted);letter-spacing:.5px}
+.pls{display:inline-block;width:6px;height:6px;border-radius:50%;animation:plsa .9s ease-in-out infinite;margin-right:5px}
+.ap1 .pls{background:var(--neon-g)}.ap2 .pls{background:var(--neon-p)}
+@keyframes plsa{0%,100%{transform:scale(1)}50%{transform:scale(1.9);opacity:.3}}
+.tr-btn{border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.04);color:var(--muted);
+  padding:5px 13px;border-radius:4px;cursor:pointer;font-family:'Inter',sans-serif;font-weight:700;
+  font-size:.76rem;margin-top:11px;transition:all .18s;letter-spacing:.5px}
+.tr-btn:hover{background:rgba(255,255,255,.08);color:var(--white)}
+.transcript{background:rgba(0,0,0,.3);border-radius:8px;padding:14px;margin-top:10px;
+  font-size:.87rem;line-height:1.78;color:rgba(239,246,255,.78);display:none}
+.transcript.show{display:block}
+
+/* ── READING TEXT ── */
+.rtext{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:20px;
+  margin:14px 0;font-size:1.01rem;line-height:2.1;color:rgba(239,246,255,.9)}
+.rc{background:rgba(0,255,136,.12);color:var(--neon-g);padding:1px 7px;border-radius:4px;font-weight:800;cursor:pointer;border-bottom:1px solid rgba(0,255,136,.3);transition:all .18s}
+.rc:hover{background:rgba(0,255,136,.22)}
+.rs{background:rgba(0,207,255,.12);color:var(--neon-b);padding:1px 7px;border-radius:4px;font-weight:800;cursor:pointer;border-bottom:1px solid rgba(0,207,255,.3);transition:all .18s}
+.rs:hover{background:rgba(0,207,255,.22)}
+.rm{background:rgba(191,95,255,.12);color:var(--neon-p);padding:1px 7px;border-radius:4px;font-weight:800;cursor:pointer;border-bottom:1px solid rgba(191,95,255,.3);transition:all .18s}
+.rm:hover{background:rgba(191,95,255,.22)}
+
+/* ── QUIZ ── */
+.qtag{font-family:'Orbitron',monospace;font-size:.72rem;color:var(--muted);margin:16px 0 10px;
+  text-transform:uppercase;letter-spacing:2px;display:flex;align-items:center;gap:8px;font-weight:700}
+.qtag::after{content:'';flex:1;height:1px;background:var(--border)}
+.qi{background:var(--surface2);border-radius:10px;padding:15px;margin-bottom:11px;border:1px solid var(--border);transition:border-color .25s}
+.qi.correct{border-color:var(--neon-g);background:rgba(0,255,136,.05)}
+.qi.incorrect{border-color:var(--neon-r);background:rgba(255,77,109,.05)}
+.qt{font-weight:700;color:var(--white);margin-bottom:10px;font-size:.93rem;line-height:1.5}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+@media(max-width:440px){.opts{grid-template-columns:1fr}}
+.ob{background:rgba(0,0,0,.3);border:1px solid var(--border);border-radius:7px;padding:10px 13px;
+  cursor:pointer;font-family:'Inter',sans-serif;font-weight:700;font-size:.85rem;
+  color:rgba(239,246,255,.7);text-align:left;transition:all .18s}
+.ob:hover:not(:disabled){border-color:var(--neon-g);color:var(--neon-g);background:rgba(0,255,136,.06)}
+.ob.ok{border-color:var(--neon-g)!important;background:rgba(0,255,136,.15)!important;color:var(--neon-g)!important}
+.ob.no{border-color:var(--neon-r)!important;background:rgba(255,77,109,.12)!important;color:var(--neon-r)!important}
+.ob:disabled{cursor:not-allowed}
+.fb{margin-top:8px;font-size:.82rem;font-weight:700;display:none}
+.qi.correct .fb{display:block;color:var(--neon-g)}
+.qi.incorrect .fb{display:block;color:var(--neon-r)}
+
+/* ── SCORE ── */
+.scard{border-radius:10px;padding:16px;text-align:center;display:none;margin-top:12px;
+  background:rgba(0,0,0,.4);border:1px solid var(--border)}
+.scard.show{display:block}
+.snum{font-family:'Orbitron',monospace;font-size:2.8rem;color:var(--neon-g);margin:6px 0;font-weight:900;
+  text-shadow:0 0 20px rgba(0,255,136,.5)}
+.slbl{font-size:.8rem;font-weight:700;color:var(--muted);letter-spacing:.5px}
+
+/* ── WRITING ── */
+.wex{margin-bottom:18px}
+.wlabel{font-size:.86rem;font-weight:700;color:var(--muted);margin-bottom:7px;display:flex;align-items:center;gap:8px}
+.wnum{width:22px;height:22px;background:var(--neon-g);color:var(--bg);border-radius:4px;
+  display:flex;align-items:center;justify-content:center;font-family:'Orbitron',monospace;font-size:.72rem;font-weight:900;flex-shrink:0}
+.wrow{display:flex;align-items:baseline;gap:9px;flex-wrap:wrap;font-size:1rem;font-weight:700;color:var(--white)}
+.blank{border:none;border-bottom:2px solid var(--border);background:transparent;
+  font-family:'Inter',sans-serif;font-size:.95rem;font-weight:800;color:var(--neon-y);
+  outline:none;padding:3px 5px;transition:border-color .2s;text-align:center;caret-color:var(--neon-g)}
+.blank:focus{border-color:var(--neon-g)}
+.blank.ok{border-color:var(--neon-g);color:var(--neon-g)}
+.blank.no{border-color:var(--neon-r);color:var(--neon-r)}
+.bw-sm{width:70px}.bw-md{width:110px}.bw-lg{width:160px}
+
+/* ── BUTTONS ── */
+.btn-go{background:var(--neon-g);color:var(--bg);border:none;padding:13px 28px;border-radius:6px;
+  font-family:'Orbitron',monospace;font-size:.88rem;font-weight:900;cursor:pointer;letter-spacing:1px;
+  transition:transform .18s,box-shadow .18s;box-shadow:0 0 20px rgba(0,255,136,.4)}
+.btn-go:hover{transform:translateY(-2px);box-shadow:0 0 30px rgba(0,255,136,.6)}
+.btn-go:active{transform:translateY(0)}
+.btn-chk{background:var(--neon-b);color:var(--bg);border:none;padding:12px 26px;border-radius:6px;
+  font-family:'Orbitron',monospace;font-size:.82rem;font-weight:900;cursor:pointer;letter-spacing:1px;
+  transition:transform .18s,box-shadow .18s;box-shadow:0 0 16px rgba(0,207,255,.4)}
+.btn-chk:hover{transform:translateY(-2px)}
+.btn-back{background:transparent;color:var(--muted);border:1px solid var(--border);padding:11px 22px;
+  border-radius:6px;font-family:'Orbitron',monospace;font-size:.8rem;font-weight:700;cursor:pointer;
+  transition:all .18s;letter-spacing:.5px}
+.btn-back:hover{border-color:var(--neon-g);color:var(--neon-g)}
+.btn-rst{background:transparent;color:var(--muted);border:1px solid var(--border);padding:9px 18px;
+  border-radius:6px;font-family:'Inter',sans-serif;font-weight:700;font-size:.84rem;cursor:pointer;transition:all .18s}
+.btn-rst:hover{border-color:var(--neon-r);color:var(--neon-r)}
+.nav{display:flex;justify-content:space-between;align-items:center;margin-top:20px;
+  padding-top:16px;border-top:1px solid var(--border)}
+
+/* ── LEVEL BADGES ── */
+.lvl-badge{display:inline-flex;align-items:center;gap:5px;font-size:.7rem;font-weight:800;
+  padding:3px 10px;border-radius:3px;letter-spacing:1px;text-transform:uppercase;margin-bottom:8px}
+.lvl-all{background:rgba(0,255,136,.1);border:1px solid rgba(0,255,136,.3);color:var(--neon-g)}
+.lvl-adv{background:rgba(0,207,255,.1);border:1px solid rgba(0,207,255,.3);color:var(--neon-b)}
+
+/* ── HW BANNER ── */
+.hwbanner{background:var(--surface);border-radius:14px;padding:28px 26px;text-align:center;
+  margin-bottom:18px;border:1px solid var(--neon-p);box-shadow:0 0 30px rgba(191,95,255,.1);position:relative;overflow:hidden}
+.hwbanner::before{content:'';position:absolute;width:400px;height:400px;border-radius:50%;
+  background:radial-gradient(circle,rgba(191,95,255,.08) 0%,transparent 70%);top:50%;left:50%;transform:translate(-50%,-50%)}
+.hwtag{display:inline-block;background:rgba(191,95,255,.15);border:1px solid rgba(191,95,255,.35);
+  color:var(--neon-p);font-family:'Orbitron',monospace;font-size:.72rem;font-weight:700;
+  padding:4px 14px;border-radius:3px;letter-spacing:2px;margin-bottom:11px;position:relative;z-index:1}
+.hwtitle{font-family:'Orbitron',monospace;font-size:2rem;color:var(--neon-p);margin-bottom:8px;font-weight:900;
+  text-shadow:0 0 20px rgba(191,95,255,.5);position:relative;z-index:1}
+.hwsub{font-size:.9rem;color:var(--muted);font-weight:600;line-height:1.7;position:relative;z-index:1}
+
+/* ── COMPLETION ── */
+.compcard{background:var(--surface);border-radius:14px;padding:46px 28px;text-align:center;
+  margin-top:20px;border:1px solid var(--neon-g);box-shadow:0 0 40px rgba(0,255,136,.1);position:relative;overflow:hidden}
+.compcard::before{content:'';position:absolute;inset:0;
+  background:repeating-linear-gradient(45deg,transparent,transparent 20px,rgba(0,255,136,.01) 20px,rgba(0,255,136,.01) 21px);
+  pointer-events:none}
+.comp-e{font-size:3.5rem;margin-bottom:14px;position:relative;z-index:1}
+.comp-t{font-family:'Orbitron',monospace;font-size:1.8rem;color:var(--neon-g);margin-bottom:14px;font-weight:900;
+  text-shadow:0 0 20px rgba(0,255,136,.5);position:relative;z-index:1}
+.comp-p{font-size:.95rem;color:rgba(239,246,255,.75);line-height:1.88;position:relative;z-index:1}
+
+@media(max-width:520px){.cov-title{font-size:2rem}.shtitle{font-size:1.35rem}.card{padding:16px}}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="hdr">
+  <div class="logo">⚡ MODAL VERBS</div>
+  <div class="clk" id="clk">60:00</div>
+</div>
+<div class="pbar"><div class="pfil" id="pfil" style="width:0%"></div></div>
+<div class="steps" id="stepsRow"></div>
+
+<div class="wrap">
+
+<!-- ════════════ S0 PORTADA -->
+<div class="sec active" id="s0">
+  <div class="cov">
+    <div class="cov-grid"></div><div class="cov-glow"></div>
+    <span class="cov-tag">⚡ Verbos Modales · Nivel Básico</span>
+    <h1 class="cov-title">
+      <span class="t-can">CAN</span> ·
+      <span class="t-sho">SHOULD</span> ·
+      <span class="t-mus">MUST</span>
+    </h1>
+    <p class="cov-sub">Tres de las palabras más usadas en inglés cotidiano. ¡Con ellas puedes expresar lo que puedes hacer, lo que deberías hacer y lo que tienes que hacer — en cualquier conversación! 🚀</p>
+    <div class="badges">
+      <span class="badge">⏱ 60 MIN</span>
+      <span class="badge">👨‍👦 PADRE + HIJO</span>
+      <span class="badge">🔰 BÁSICO / INTER.</span>
+      <span class="badge">🎧 AUDIO INCLUIDO</span>
+    </div>
+    <div class="cov-list">
+      <h3>// AGENDA DE HOY</h3>
+      <div class="crow"><div class="cico">⚡</div><span>CAN — Lo que puedes / eres capaz de hacer</span><span class="cmin">~12 MIN</span></div>
+      <div class="crow"><div class="cico">💡</div><span>SHOULD — Lo que deberías hacer</span><span class="cmin">~10 MIN</span></div>
+      <div class="crow"><div class="cico">🔒</div><span>MUST — Lo que tienes que hacer sí o sí</span><span class="cmin">~10 MIN</span></div>
+      <div class="crow"><div class="cico">🎧</div><span>Listening — Escucha y comprensión</span><span class="cmin">~10 MIN</span></div>
+      <div class="crow"><div class="cico">📖</div><span>Reading — Lectura y análisis</span><span class="cmin">~10 MIN</span></div>
+      <div class="crow"><div class="cico">✏️</div><span>Writing — Práctica escrita</span><span class="cmin">~8 MIN</span></div>
+    </div>
+  </div>
+  <div class="nav"><div></div><button class="btn-go" onclick="go(1)">INICIAR CLASE →</button></div>
+</div>
+
+<!-- ════════════ S1 CAN -->
+<div class="sec" id="s1">
+  <div class="card">
+    <div class="sh">
+      <div class="shico" style="background:rgba(0,255,136,.08);border-color:rgba(0,255,136,.3)">⚡</div>
+      <div>
+        <div class="shmeta">Verbo Modal · 1 de 3</div>
+        <div class="shtitle" style="color:var(--neon-g)">CAN</div>
+      </div>
+    </div>
+
+    <div class="box bx-g">
+      <strong>🧠 ¿Qué significa CAN?</strong><br>
+      <strong>CAN</strong> se usa para decir que alguien <em>puede</em> hacer algo — ya sea porque tiene la habilidad o porque tiene el permiso.<br><br>
+      👉 En español equivale a: <strong>"poder"</strong><br>
+      👉 <em>I can swim</em> = Yo puedo nadar<br>
+      👉 <em>Can you help me?</em> = ¿Puedes ayudarme?
+    </div>
+
+    <div class="modal-hero mh-g" onclick="spk('Can. Can. Can.')">
+      <div class="mh-glow"></div>
+      <span class="mh-spk">🔊 TAP</span>
+      <div class="mh-word">CAN</div>
+      <div class="mh-def">→ Poder · Ser capaz de · Tener permiso para</div>
+      <div class="mh-use">Se usa para habilidades, posibilidades y permisos informales</div>
+    </div>
+
+    <div class="box bx-y">
+      📌 <strong>Estructura súper simple:</strong><br>
+      <code style="color:var(--neon-y);font-size:1rem">Sujeto + CAN + verbo base</code><br><br>
+      No importa si el sujeto es <em>I, you, he, she, we, they</em> — CAN no cambia. ¡Nunca añade -s ni se conjuga!
+    </div>
+
+    <div style="font-size:.75rem;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:2px;margin:16px 0 10px">
+      // Ejemplos — haz clic en cualquier fila para escuchar 🔊
+    </div>
+    <div class="ex-grid mhg">
+      <div class="ex-row" onclick="spk('I can cook really well.')"><div class="ex-spk">🔊</div><div><div class="ex-en">I can cook really well.</div><div class="ex-es">Yo puedo cocinar muy bien.</div></div></div>
+      <div class="ex-row" onclick="spk('She can speak three languages.')"><div class="ex-spk">🔊</div><div><div class="ex-en">She can speak three languages.</div><div class="ex-es">Ella puede hablar tres idiomas.</div></div></div>
+      <div class="ex-row" onclick="spk('Can you help me, please?')"><div class="ex-spk">🔊</div><div><div class="ex-en">Can you help me, please?</div><div class="ex-es">¿Puedes ayudarme, por favor?</div></div></div>
+      <div class="ex-row" onclick="spk(&quot;We can't go today, sorry.&quot;)"><div class="ex-spk">🔊</div><div><div class="ex-en">We can't go today, sorry.</div><div class="ex-es">No podemos ir hoy, lo siento. (CAN + NOT = CAN'T)</div></div></div>
+      <div class="ex-row" onclick="spk('Can I use your phone?')"><div class="ex-spk">🔊</div><div><div class="ex-en">Can I use your phone?</div><div class="ex-es">¿Puedo usar tu teléfono?</div></div></div>
+    </div>
+
+    <div class="box bx-r" style="margin-top:14px">
+      ⚠️ <strong>Forma negativa:</strong> <span onclick="spk('cannot')" style="cursor:pointer;color:var(--neon-r);font-weight:800">CANNOT</span> ó la contracción <span onclick="spk("can't")" style="cursor:pointer;color:var(--neon-r);font-weight:800">CAN'T</span><br>
+      En conversaciones casuales siempre se usa <strong>CAN'T</strong> — es más natural y rápido.
+    </div>
+
+    <div class="lvl-badge lvl-adv" style="margin-top:14px">🎯 Para el hijo — nivel avanzado</div>
+    <div class="box bx-b">
+      <strong>💬 Diferencia entre CAN y COULD:</strong><br>
+      <span onclick="spk('Could you pass me the salt please?')" class="ex-row" style="display:inline;cursor:pointer;color:var(--neon-b)">COULD</span> es la forma más educada y formal de CAN. Por ejemplo:<br>
+      ✅ <em onclick="spk('Can you pass the salt?')" style="cursor:pointer;color:var(--neon-g)">Can you pass the salt?</em> — informal <br>
+      ✅ <em onclick="spk('Could you pass the salt, please?')" style="cursor:pointer;color:var(--neon-b)">Could you pass the salt, please?</em> — más educado <br>
+      También se usa COULD para el pasado: <em onclick="spk('When I was young I could run really fast.')" style="cursor:pointer;color:var(--neon-b)">When I was young, I could run really fast.</em> 
+    </div>
+  </div>
+  <div class="nav">
+    <button class="btn-back" onclick="go(0)">← ATRÁS</button>
+    <button class="btn-go" onclick="go(2)">SHOULD →</button>
+  </div>
+</div>
+
+<!-- ════════════ S2 SHOULD -->
+<div class="sec" id="s2">
+  <div class="card">
+    <div class="sh">
+      <div class="shico" style="background:rgba(0,207,255,.08);border-color:rgba(0,207,255,.3)">💡</div>
+      <div>
+        <div class="shmeta">Verbo Modal · 2 de 3</div>
+        <div class="shtitle" style="color:var(--neon-b)">SHOULD</div>
+      </div>
+    </div>
+
+    <div class="box bx-b">
+      <strong>🧠 ¿Qué significa SHOULD?</strong><br>
+      <strong>SHOULD</strong> se usa para dar consejos, recomendaciones o decir qué es lo correcto o conveniente. Es más suave que MUST — no es una obligación, sino una sugerencia.<br><br>
+      👉 En español equivale a: <strong>"deber" / "debería"</strong><br>
+      👉 <em>You should rest</em> = Deberías descansar<br>
+      👉 <em>Should I call her?</em> = ¿Debería llamarla?
+    </div>
+
+    <div class="modal-hero mh-b" onclick="spk('Should. Should. Should.')">
+      <div class="mh-glow"></div>
+      <span class="mh-spk">🔊 TAP</span>
+      <div class="mh-word">SHOULD</div>
+      <div class="mh-def">→ Deber · Debería · Se recomienda</div>
+      <div class="mh-use">Para consejos, recomendaciones y sugerencias — no es obligatorio</div>
+    </div>
+
+    <div class="box bx-y">
+      📌 <strong>Estructura:</strong><br>
+      <code style="color:var(--neon-y);font-size:1rem">Sujeto + SHOULD + verbo base</code><br><br>
+      Como CAN, SHOULD nunca cambia. ¡No tiene -s, ni ninguna variación!
+    </div>
+
+    <div style="font-size:.75rem;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:2px;margin:16px 0 10px">
+      // Ejemplos — haz clic para escuchar 🔊
+    </div>
+    <div class="ex-grid mhb">
+      <div class="ex-row" onclick="spk('You should drink more water.')"><div class="ex-spk">🔊</div><div><div class="ex-en" style="color:var(--neon-b)">You should drink more water.</div><div class="ex-es">Deberías tomar más agua.</div></div></div>
+      <div class="ex-row" onclick="spk('He should call his mom more often.')"><div class="ex-spk">🔊</div><div><div class="ex-en" style="color:var(--neon-b)">He should call his mom more often.</div><div class="ex-es">Él debería llamar a su mamá más seguido.</div></div></div>
+      <div class="ex-row" onclick="spk('You should go to the doctor.')"><div class="ex-spk">🔊</div><div><div class="ex-en" style="color:var(--neon-b)">You should go to the doctor.</div><div class="ex-es">Deberías ir al médico.</div></div></div>
+      <div class="ex-row" onclick="spk(&quot;We shouldn't eat so much junk food.&quot;)"><div class="ex-spk">🔊</div><div><div class="ex-en" style="color:var(--neon-b)">We shouldn't eat so much junk food.</div><div class="ex-es">No deberíamos comer tanta comida chatarra. (SHOULDN'T)</div></div></div>
+      <div class="ex-row" onclick="spk('Should I bring something to the party?')"><div class="ex-spk">🔊</div><div><div class="ex-en" style="color:var(--neon-b)">Should I bring something to the party?</div><div class="ex-es">¿Debería llevar algo a la fiesta?</div></div></div>
+    </div>
+
+    <div class="box bx-r" style="margin-top:14px">
+      ⚠️ <strong>Forma negativa:</strong> <span onclick="spk('should not')" style="cursor:pointer;color:var(--neon-r);font-weight:800">SHOULD NOT</span> ó <span onclick="spk("shouldn't")" style="cursor:pointer;color:var(--neon-r);font-weight:800">SHOULDN'T</span><br>
+      Significa "no deberías" — sigue siendo un consejo, no una prohibición total.
+    </div>
+
+    <div class="lvl-badge lvl-adv" style="margin-top:14px">🎯 Para el hijo — nivel avanzado</div>
+    <div class="box bx-b">
+      <strong>💬 SHOULD vs OUGHT TO:</strong><br>
+      Ambos significan lo mismo, pero <strong>OUGHT TO</strong> suena más formal.<br>
+      <em onclick="spk('You should rest.')" style="cursor:pointer;color:var(--neon-g)">You should rest.</em>  = casual<br>
+      <em onclick="spk('You ought to rest.')" style="cursor:pointer;color:var(--neon-b)">You ought to rest.</em>  = más formal<br>
+      En inglés coloquial moderno, SHOULD es mucho más común.
+    </div>
+  </div>
+  <div class="nav">
+    <button class="btn-back" onclick="go(1)">← CAN</button>
+    <button class="btn-go" onclick="go(3)">MUST →</button>
+  </div>
+</div>
+
+<!-- ════════════ S3 MUST -->
+<div class="sec" id="s3">
+  <div class="card">
+    <div class="sh">
+      <div class="shico" style="background:rgba(191,95,255,.08);border-color:rgba(191,95,255,.3)">🔒</div>
+      <div>
+        <div class="shmeta">Verbo Modal · 3 de 3</div>
+        <div class="shtitle" style="color:var(--neon-p)">MUST</div>
+      </div>
+    </div>
+
+    <div class="box bx-p">
+      <strong>🧠 ¿Qué significa MUST?</strong><br>
+      <strong>MUST</strong> expresa obligación fuerte, necesidad o certeza. Es más intenso que SHOULD — no es una sugerencia, es algo que <em>tiene que hacerse</em> sí o sí.<br><br>
+      👉 En español equivale a: <strong>"tener que" / "deber" (obligación)</strong><br>
+      👉 <em>You must wear a seatbelt</em> = Tienes que ponerte el cinturón<br>
+      👉 <em>This must be the place</em> = Este debe ser el lugar (certeza)
+    </div>
+
+    <div class="modal-hero mh-p" onclick="spk('Must. Must. Must.')">
+      <div class="mh-glow"></div>
+      <span class="mh-spk">🔊 TAP</span>
+      <div class="mh-word">MUST</div>
+      <div class="mh-def">→ Tener que · Deber (obligación) · Seguramente es</div>
+      <div class="mh-use">Para obligaciones fuertes, reglas y certeza — más fuerte que SHOULD</div>
+    </div>
+
+    <div class="box bx-y">
+      📌 <strong>Estructura:</strong><br>
+      <code style="color:var(--neon-y);font-size:1rem">Sujeto + MUST + verbo base</code><br><br>
+      Igual que CAN y SHOULD — nunca cambia. ¡Sin conjugaciones complicadas!
+    </div>
+
+    <div style="font-size:.75rem;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:2px;margin:16px 0 10px">
+      // Ejemplos — haz clic para escuchar 🔊
+    </div>
+    <div class="ex-grid mhp">
+      <div class="ex-row" onclick="spk('You must finish your homework.')"><div class="ex-spk">🔊</div><div><div class="ex-en" style="color:var(--neon-p)">You must finish your homework.</div><div class="ex-es">Tienes que terminar tu tarea.</div></div></div>
+      <div class="ex-row" onclick="spk('Students must not use their phones in class.')"><div class="ex-spk">🔊</div><div><div class="ex-en" style="color:var(--neon-p)">Students must not use their phones in class.</div><div class="ex-es">Los estudiantes no deben usar sus teléfonos en clase.</div></div></div>
+      <div class="ex-row" onclick="spk('You must be very tired after that!')"><div class="ex-spk">🔊</div><div><div class="ex-en" style="color:var(--neon-p)">You must be very tired after that!</div><div class="ex-es">¡Debes estar muy cansado después de eso! (certeza)</div></div></div>
+      <div class="ex-row" onclick="spk('I must call my boss right now.')"><div class="ex-spk">🔊</div><div><div class="ex-en" style="color:var(--neon-p)">I must call my boss right now.</div><div class="ex-es">Tengo que llamar a mi jefe ahora mismo.</div></div></div>
+      <div class="ex-row" onclick="spk('We must arrive on time.')"><div class="ex-spk">🔊</div><div><div class="ex-en" style="color:var(--neon-p)">We must arrive on time.</div><div class="ex-es">Tenemos que llegar a tiempo.</div></div></div>
+    </div>
+
+    <div class="box bx-r" style="margin-top:14px">
+      ⚠️ <strong>Forma negativa — ¡CUIDADO!</strong><br>
+      <strong onclick="spk('must not')" style="cursor:pointer;color:var(--neon-r)">MUST NOT / MUSTN'T</strong>  = <strong>está prohibido, no debes</strong> (muy fuerte)<br>
+      <strong onclick="spk("don't have to")" style="cursor:pointer;color:var(--neon-y)">DON'T HAVE TO</strong>  = <strong>no es necesario</strong> (no hay obligación)<br>
+      Son muy distintos: "You mustn't go" ≠ "You don't have to go"
+    </div>
+
+    <div class="lvl-badge lvl-adv" style="margin-top:14px">🎯 Para el hijo — nivel avanzado</div>
+    <div class="box bx-b">
+      <strong>💬 MUST vs HAVE TO:</strong><br>
+      En el inglés hablado de hoy, <strong>HAVE TO</strong> es mucho más común que MUST para obligaciones:<br>
+      <em onclick="spk('I have to work tomorrow.')" style="cursor:pointer;color:var(--neon-g)">I have to work tomorrow.</em>  — cotidiano y natural<br>
+      <em onclick="spk('I must work tomorrow.')" style="cursor:pointer;color:var(--neon-p)">I must work tomorrow.</em>  — más formal/literario<br>
+      MUST se usa más en reglas escritas, señales y énfasis.
+    </div>
+
+    <!-- TABLA RESUMEN -->
+    <div style="font-size:.75rem;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:2px;margin:22px 0 10px">// Tabla resumen — los 3 modales</div>
+    <table class="ctable">
+      <thead><tr><th>Situación</th><th>CAN ⚡</th><th>SHOULD 💡</th><th>MUST 🔒</th></tr></thead>
+      <tbody>
+        <tr>
+          <td style="color:var(--muted)">Habilidad</td>
+          <td><em onclick="spk('I can drive.')" style="cursor:pointer">I can drive.</em><br><span class="spkbtn" onclick="spk('I can drive.')">🔊</span></td>
+          <td style="color:var(--muted);font-style:italic">No aplica</td>
+          <td style="color:var(--muted);font-style:italic">No aplica</td>
+        </tr>
+        <tr>
+          <td style="color:var(--muted)">Consejo</td>
+          <td style="color:var(--muted);font-style:italic">Menos común</td>
+          <td><em onclick="spk('You should sleep early.')" style="cursor:pointer">You should sleep early.</em><br><span class="spkbtn blue" onclick="spk('You should sleep early.')">🔊</span></td>
+          <td style="color:var(--muted);font-style:italic">Muy fuerte</td>
+        </tr>
+        <tr>
+          <td style="color:var(--muted)">Obligación</td>
+          <td style="color:var(--muted);font-style:italic">No aplica</td>
+          <td style="color:var(--muted);font-style:italic">Suave</td>
+          <td><em onclick="spk('You must pay now.')" style="cursor:pointer">You must pay now.</em><br><span class="spkbtn purple" onclick="spk('You must pay now.')">🔊</span></td>
+        </tr>
+        <tr>
+          <td style="color:var(--muted)">Permiso</td>
+          <td><em onclick="spk('Can I go out?')" style="cursor:pointer">Can I go out?</em><br><span class="spkbtn" onclick="spk('Can I go out?')">🔊</span></td>
+          <td style="color:var(--muted);font-style:italic">No aplica</td>
+          <td style="color:var(--muted);font-style:italic">No aplica</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="nav">
+    <button class="btn-back" onclick="go(2)">← SHOULD</button>
+    <button class="btn-go" onclick="go(4)">LISTENING →</button>
+  </div>
+</div>
+
+<!-- ════════════ S4 LISTENING -->
+<div class="sec" id="s4">
+  <div class="card">
+    <div class="sh">
+      <div class="shico" style="background:rgba(0,255,136,.06);border-color:rgba(0,255,136,.2)">🎧</div>
+      <div>
+        <div class="shmeta">Práctica · Sección 4 de 6</div>
+        <div class="shtitle" style="color:var(--neon-g)">LISTENING</div>
+      </div>
+    </div>
+
+    <div class="box bx-g">
+      <strong>📢 Instrucciones:</strong><br>
+      Van a escuchar una conversación entre <strong>Leo y su papá</strong> hablando sobre el fin de semana. Presta atención a cada vez que usen <strong>CAN, SHOULD o MUST</strong>. Puedes reproducir el audio cuantas veces necesites antes de responder. 🎧
+    </div>
+
+    <div class="aplayer ap1">
+      <div class="apl-title">// LEO & HIS DAD — Weekend Plans</div>
+      <div class="apl-sub">Conversación en inglés coloquial · Haz clic en ▶ para escuchar</div>
+      <div class="aplctrl">
+        <button class="pbtn" id="pb1" onclick="playAud(1)">▶</button>
+        <div class="wf" id="wf1">
+          <div class="wb"></div><div class="wb"></div><div class="wb"></div><div class="wb"></div>
+          <div class="wb"></div><div class="wb"></div><div class="wb"></div><div class="wb"></div>
+          <div class="wb"></div><div class="wb"></div><div class="wb"></div><div class="wb"></div>
+        </div>
+        <span class="aplstat" id="ast1">READY 🎵</span>
+      </div>
+      <button class="tr-btn" onclick="togTr('tr1')">// VER TRANSCRIPCIÓN</button>
+      <div class="transcript" id="tr1">
+        <strong>📝 Transcripción completa:</strong><br><br>
+        <strong>Dad:</strong> "Hey Leo, we <strong>must</strong> clean the garage today. It's a mess!"<br>
+        <strong>Leo:</strong> "Ugh, <strong>can</strong> we do it tomorrow, Dad? I have plans."<br>
+        <strong>Dad:</strong> "No, we <strong>can't</strong>. Mom said we <strong>must</strong> do it before Sunday."<br>
+        <strong>Leo:</strong> "Okay, okay. But after that, <strong>can</strong> I go to Jake's house?"<br>
+        <strong>Dad:</strong> "Sure. But you <strong>should</strong> finish your homework first."<br>
+        <strong>Leo:</strong> "I already did! I finished it last night."<br>
+        <strong>Dad:</strong> "Really? Great! Then you <strong>can</strong> go. But you <strong>must</strong> be home by 9."<br>
+        <strong>Leo:</strong> "Deal. Hey Dad, you <strong>should</strong> also take a break today. You look tired."<br>
+        <strong>Dad:</strong> "Ha! Maybe you're right. I <strong>should</strong> relax a little."
+      </div>
+    </div>
+
+    <div class="box bx-y">
+      📖 <strong>Vocabulario de la conversación:</strong><br>
+      <span onclick="spk('a mess')" class="spkbtn" style="cursor:pointer">🔊 a mess</span> = un desastre &nbsp;·&nbsp;
+      <span onclick="spk('plans')" class="spkbtn" style="cursor:pointer">🔊 plans</span> = planes &nbsp;·&nbsp;
+      <span onclick="spk('already')" class="spkbtn" style="cursor:pointer">🔊 already</span> = ya &nbsp;·&nbsp;
+      <span onclick="spk('deal')" class="spkbtn" style="cursor:pointer">🔊 deal</span> = trato / de acuerdo &nbsp;·&nbsp;
+      <span onclick="spk('take a break')" class="spkbtn" style="cursor:pointer">🔊 take a break</span> = tomarse un descanso &nbsp;·&nbsp;
+      <span onclick="spk('relax')" class="spkbtn" style="cursor:pointer">🔊 relax</span> = relajarse
+    </div>
+
+    <div class="qtag">// PREGUNTAS DE COMPRENSIÓN</div>
+
+    <div class="qi" id="q1"><div class="qt">1. ¿Qué <em>tienen que</em> hacer Leo y su papá hoy (según mamá)?</div>
+      <div class="opts">
+        <button class="ob" onclick="ans('q1',this,false)">Lavar el carro</button>
+        <button class="ob" onclick="ans('q1',this,true)">Limpiar el garaje</button>
+        <button class="ob" onclick="ans('q1',this,false)">Hacer las compras</button>
+        <button class="ob" onclick="ans('q1',this,false)">Cortar el pasto</button>
+      </div><div class="fb" id="fb-q1"></div>
+    </div>
+
+    <div class="qi" id="q2"><div class="qt">2. ¿Qué le <em>recomienda</em> (SHOULD) el papá a Leo antes de ir a casa de Jake?</div>
+      <div class="opts">
+        <button class="ob" onclick="ans('q2',this,false)">Comer algo</button>
+        <button class="ob" onclick="ans('q2',this,false)">Limpiar su cuarto</button>
+        <button class="ob" onclick="ans('q2',this,true)">Terminar su tarea</button>
+        <button class="ob" onclick="ans('q2',this,false)">Llamar a Jake</button>
+      </div><div class="fb" id="fb-q2"></div>
+    </div>
+
+    <div class="qi" id="q3"><div class="qt">3. ¿A qué hora <em>tiene que</em> (MUST) estar Leo en casa?</div>
+      <div class="opts">
+        <button class="ob" onclick="ans('q3',this,false)">A las 8</button>
+        <button class="ob" onclick="ans('q3',this,true)">A las 9</button>
+        <button class="ob" onclick="ans('q3',this,false)">A las 10</button>
+        <button class="ob" onclick="ans('q3',this,false)">A las 7</button>
+      </div><div class="fb" id="fb-q3"></div>
+    </div>
+
+    <div class="qi" id="q4"><div class="qt">4. ¿Qué le <em>recomienda</em> Leo a su papá al final de la conversación?</div>
+      <div class="opts">
+        <button class="ob" onclick="ans('q4',this,false)">Que trabaje más</button>
+        <button class="ob" onclick="ans('q4',this,false)">Que llame a mamá</button>
+        <button class="ob" onclick="ans('q4',this,true)">Que descanse un poco</button>
+        <button class="ob" onclick="ans('q4',this,false)">Que vea una película</button>
+      </div><div class="fb" id="fb-q4"></div>
+    </div>
+
+    <div class="scard" id="sc-lis"></div>
+  </div>
+  <div class="nav">
+    <button class="btn-back" onclick="go(3)">← MUST</button>
+    <button class="btn-go" onclick="go(5)">READING →</button>
+  </div>
+</div>
+
+<!-- ════════════ S5 READING -->
+<div class="sec" id="s5">
+  <div class="card">
+    <div class="sh">
+      <div class="shico" style="background:rgba(0,207,255,.06);border-color:rgba(0,207,255,.2)">📖</div>
+      <div>
+        <div class="shmeta">Práctica · Sección 5 de 6</div>
+        <div class="shtitle" style="color:var(--neon-b)">READING</div>
+      </div>
+    </div>
+
+    <div class="box bx-b">
+      <strong>📢 Instrucciones:</strong><br>
+      Lee el siguiente texto. Los verbos modales están resaltados:<br>
+      <span class="rc">CAN</span> en verde · <span class="rs">SHOULD</span> en azul · <span class="rm">MUST</span> en morado<br><br>
+      Haz clic en cualquier palabra resaltada para escuchar su pronunciación. Luego responde las preguntas.
+    </div>
+
+    <div class="rtext">
+      My name is Alex. I work as a personal trainer. I help people get fit and healthy. Here are my top tips:<br><br>
+      First, you <span class="rm" onclick="spk('must')">must</span> <span onclick="spk('drink enough water every day')" style="cursor:pointer">drink enough water every day</span>. No excuses! <span onclick="spk('drink enough water every day')" class="spkbtn">🔊</span><br><br>
+      Second, you <span class="rs" onclick="spk('should')">should</span> <span onclick="spk('sleep at least seven hours')" style="cursor:pointer">sleep at least seven hours</span>. Your body needs to recover. <span onclick="spk('sleep at least seven hours')" class="spkbtn blue">🔊</span><br><br>
+      Third, you <span class="rc" onclick="spk('can')">can</span> <span onclick="spk('start with just 20 minutes of exercise a day')" style="cursor:pointer">start with just 20 minutes of exercise a day</span>. You don't need hours at the gym! <span onclick="spk('start with just 20 minutes of exercise a day')" class="spkbtn">🔊</span><br><br>
+      And finally — you <span class="rs" onclick="spk('should')">should</span> <span onclick="spk('not compare yourself to others')" style="cursor:pointer">not compare yourself to others</span>. Everyone <span class="rc" onclick="spk('can')">can</span> <span onclick="spk('improve at their own pace')" style="cursor:pointer">improve at their own pace</span>. <span onclick="spk('You should not compare yourself to others. Everyone can improve at their own pace.')" class="spkbtn blue">🔊</span><br><br>
+      Remember: you <span class="rm" onclick="spk('must')">must</span> <span onclick="spk('be consistent')" style="cursor:pointer">be consistent</span>. That's the real secret!
+    </div>
+
+    <div class="box bx-y">
+      📖 <strong>Vocabulario clave:</strong><br>
+      <span onclick="spk('personal trainer')" class="spkbtn">🔊 personal trainer</span> = entrenador personal &nbsp;·&nbsp;
+      <span onclick="spk('get fit')" class="spkbtn">🔊 get fit</span> = ponerse en forma &nbsp;·&nbsp;
+      <span onclick="spk('recover')" class="spkbtn">🔊 recover</span> = recuperarse &nbsp;·&nbsp;
+      <span onclick="spk('compare')" class="spkbtn">🔊 compare</span> = comparar &nbsp;·&nbsp;
+      <span onclick="spk('pace')" class="spkbtn">🔊 pace</span> = ritmo &nbsp;·&nbsp;
+      <span onclick="spk('consistent')" class="spkbtn">🔊 consistent</span> = constante
+    </div>
+
+    <div class="qtag">// PREGUNTAS DE COMPRENSIÓN</div>
+
+    <div class="qi" id="r1"><div class="qt">1. ¿Cuál de estos consejos usa MUST? (obligación fuerte)</div>
+      <div class="opts">
+        <button class="ob" onclick="ans('r1',this,false)">Dormir 7 horas</button>
+        <button class="ob" onclick="ans('r1',this,true)">Tomar suficiente agua</button>
+        <button class="ob" onclick="ans('r1',this,false)">Hacer 20 minutos de ejercicio</button>
+        <button class="ob" onclick="ans('r1',this,false)">No compararse con otros</button>
+      </div><div class="fb" id="fb-r1"></div>
+    </div>
+
+    <div class="qi" id="r2"><div class="qt">2. ¿Cuánto tiempo de ejercicio dice Alex que CAN hacer al día? (mínimo)</div>
+      <div class="opts">
+        <button class="ob" onclick="ans('r2',this,false)">1 hora</button>
+        <button class="ob" onclick="ans('r2',this,false)">45 minutos</button>
+        <button class="ob" onclick="ans('r2',this,true)">20 minutos</button>
+        <button class="ob" onclick="ans('r2',this,false)">30 minutos</button>
+      </div><div class="fb" id="fb-r2"></div>
+    </div>
+
+    <div class="qi" id="r3"><div class="qt">3. ¿Qué dice Alex que es el "verdadero secreto"?</div>
+      <div class="opts">
+        <button class="ob" onclick="ans('r3',this,false)">Ir al gimnasio todos los días</button>
+        <button class="ob" onclick="ans('r3',this,false)">Comer sano siempre</button>
+        <button class="ob" onclick="ans('r3',this,true)">Ser constante (be consistent)</button>
+        <button class="ob" onclick="ans('r3',this,false)">Dormir mucho</button>
+      </div><div class="fb" id="fb-r3"></div>
+    </div>
+
+    <div class="qi" id="r4"><div class="qt">4. ¿Qué verbo modal usa Alex para el consejo de no compararse con otros?</div>
+      <div class="opts">
+        <button class="ob" onclick="ans('r4',this,false)">MUST</button>
+        <button class="ob" onclick="ans('r4',this,false)">CAN</button>
+        <button class="ob" onclick="ans('r4',this,true)">SHOULD</button>
+        <button class="ob" onclick="ans('r4',this,false)">Ninguno</button>
+      </div><div class="fb" id="fb-r4"></div>
+    </div>
+
+    <div class="scard" id="sc-read"></div>
+  </div>
+  <div class="nav">
+    <button class="btn-back" onclick="go(4)">← LISTENING</button>
+    <button class="btn-go" onclick="go(6)">WRITING →</button>
+  </div>
+</div>
+
+<!-- ════════════ S6 WRITING -->
+<div class="sec" id="s6">
+  <div class="card">
+    <div class="sh">
+      <div class="shico" style="background:rgba(255,215,0,.06);border-color:rgba(255,215,0,.2)">✏️</div>
+      <div>
+        <div class="shmeta">Práctica · Sección 6 de 6</div>
+        <div class="shtitle" style="color:var(--neon-y)">WRITING</div>
+      </div>
+    </div>
+
+    <div class="box bx-y">
+      <strong>📢 Instrucciones:</strong><br>
+      Completa cada oración con el verbo modal correcto: <strong style="color:var(--neon-g)">CAN</strong>, <strong style="color:var(--neon-b)">SHOULD</strong> o <strong style="color:var(--neon-p)">MUST</strong>. Cuando termines, haz clic en "VERIFICAR". ✏️<br><br>
+      Haz clic en 🔊 al lado de cada oración para escucharla completa antes de decidir.
+    </div>
+
+    <div style="margin:20px 0">
+      <div class="wex">
+        <div class="wlabel"><div class="wnum">1</div>💭 Tienes la habilidad de conducir:</div>
+        <div class="wrow">
+          <span>I</span><input class="blank bw-sm" id="cw1" placeholder="____"><span>drive.</span>
+          <span class="spkbtn" onclick="spk('I can drive.')">🔊</span>
+        </div>
+      </div>
+      <div class="wex">
+        <div class="wlabel"><div class="wnum">2</div>💭 Es una regla — prohibido usar el celular en clase:</div>
+        <div class="wrow">
+          <span>You</span><input class="blank bw-md" id="cw2" placeholder="________"><span>not use your phone in class.</span>
+          <span class="spkbtn purple" onclick="spk('You must not use your phone in class.')">🔊</span>
+        </div>
+      </div>
+      <div class="wex">
+        <div class="wlabel"><div class="wnum">3</div>💭 Le das un consejo a un amigo que está enfermo:</div>
+        <div class="wrow">
+          <span>You</span><input class="blank bw-sm" id="cw3" placeholder="____"><span>see a doctor.</span>
+          <span class="spkbtn blue" onclick="spk('You should see a doctor.')">🔊</span>
+        </div>
+      </div>
+      <div class="wex">
+        <div class="wlabel"><div class="wnum">4</div>💭 ¿Tienes permiso para salir más temprano?</div>
+        <div class="wrow">
+          <input class="blank bw-sm" id="cw4" placeholder="____"><span>I leave early today?</span>
+          <span class="spkbtn" onclick="spk('Can I leave early today?')">🔊</span>
+        </div>
+      </div>
+      <div class="wex">
+        <div class="wlabel"><div class="wnum">5</div>💭 Es obligatorio pagar antes de salir:</div>
+        <div class="wrow">
+          <span>You</span><input class="blank bw-sm" id="cw5" placeholder="____"><span>pay before you leave.</span>
+          <span class="spkbtn purple" onclick="spk('You must pay before you leave.')">🔊</span>
+        </div>
+      </div>
+      <div class="wex">
+        <div class="wlabel"><div class="wnum">6</div>💭 Recomiendas a alguien que duerma más:</div>
+        <div class="wrow">
+          <span>You</span><input class="blank bw-sm" id="cw6" placeholder="____"><span>sleep more.</span>
+          <span class="spkbtn blue" onclick="spk('You should sleep more.')">🔊</span>
+        </div>
+      </div>
+      <div class="wex">
+        <div class="wlabel"><div class="wnum">7</div>💭 Preguntas si es posible cambiar la reunión:</div>
+        <div class="wrow">
+          <input class="blank bw-sm" id="cw7" placeholder="____"><span>we change the meeting time?</span>
+          <span class="spkbtn" onclick="spk('Can we change the meeting time?')">🔊</span>
+        </div>
+      </div>
+    </div>
+
+    <div style="display:flex;gap:11px;flex-wrap:wrap;align-items:center">
+      <button class="btn-chk" onclick="checkW('cls')">✅ VERIFICAR</button>
+      <button class="btn-rst" onclick="resetW('cls')">↺ LIMPIAR</button>
+    </div>
+    <div class="scard" id="sc-writ"></div>
+  </div>
+  <div class="nav">
+    <button class="btn-back" onclick="go(5)">← READING</button>
+    <button class="btn-go" onclick="go(7)">TAREA →</button>
+  </div>
+</div>
+
+<!-- ════════════ S7 TAREA -->
+<div class="sec" id="s7">
+
+  <div class="hwbanner">
+    <div class="hwtag">// HOMEWORK</div>
+    <div class="hwtitle">TAREA PARA CASA</div>
+    <div class="hwsub">Tres ejercicios — todo el material ya está aquí. Sin buscar nada externo. 🎯<br>Haz clic en 🔊 para escuchar cualquier oración.</div>
+  </div>
+
+  <!-- TAREA LISTENING -->
+  <div class="card">
+    <div class="sh">
+      <div class="shico" style="background:rgba(0,255,136,.06);border-color:rgba(0,255,136,.2)">🎧</div>
+      <div>
+        <div class="shmeta">TAREA · Parte 1 de 3</div>
+        <div class="shtitle" style="color:var(--neon-g)">LISTENING</div>
+      </div>
+    </div>
+    <div class="box bx-g">
+      Escucha la conversación entre <strong>una jefa y su empleado</strong> sobre las reglas de la oficina. Presta atención a CAN, SHOULD y MUST. Puedes reproducirla cuantas veces quieras. 🎧
+    </div>
+    <div class="aplayer ap2">
+      <div class="apl-title">// BOSS & EMPLOYEE — Office Rules</div>
+      <div class="apl-sub">Conversación en inglés coloquial · Haz clic en ▶ para escuchar</div>
+      <div class="aplctrl">
+        <button class="pbtn" id="pb2" onclick="playAud(2)">▶</button>
+        <div class="wf" id="wf2">
+          <div class="wb"></div><div class="wb"></div><div class="wb"></div><div class="wb"></div>
+          <div class="wb"></div><div class="wb"></div><div class="wb"></div><div class="wb"></div>
+          <div class="wb"></div><div class="wb"></div><div class="wb"></div><div class="wb"></div>
+        </div>
+        <span class="aplstat" id="ast2">READY 🎵</span>
+      </div>
+      <button class="tr-btn" onclick="togTr('tr2')">// VER TRANSCRIPCIÓN</button>
+      <div class="transcript" id="tr2">
+        <strong>📝 Transcripción completa:</strong><br><br>
+        <strong>Boss:</strong> "Good morning, Marco. You <strong>must</strong> send me the report by Friday."<br>
+        <strong>Marco:</strong> "Of course. <strong>Can</strong> I send it by email?"<br>
+        <strong>Boss:</strong> "Yes, you <strong>can</strong>. You <strong>should</strong> also include the numbers from last month."<br>
+        <strong>Marco:</strong> "Sure. Oh, and — <strong>can</strong> I work from home on Thursday?"<br>
+        <strong>Boss:</strong> "That's fine. But you <strong>must</strong> be available for the 10 a.m. video call."<br>
+        <strong>Marco:</strong> "No problem. I <strong>can</strong> do that easily."<br>
+        <strong>Boss:</strong> "Great. And Marco — you <strong>should</strong> take your vacation days soon. You haven't taken any this year!"<br>
+        <strong>Marco:</strong> "Ha, you're right. I <strong>should</strong> do that. Thanks!"
+      </div>
+    </div>
+    <div class="qtag">// PREGUNTAS</div>
+    <div class="qi" id="h1"><div class="qt">1. ¿Cuándo (MUST) Marco enviar el reporte?</div>
+      <div class="opts">
+        <button class="ob" onclick="ans('h1',this,false)">El lunes</button>
+        <button class="ob" onclick="ans('h1',this,true)">El viernes</button>
+        <button class="ob" onclick="ans('h1',this,false)">El jueves</button>
+        <button class="ob" onclick="ans('h1',this,false)">El miércoles</button>
+      </div><div class="fb" id="fb-h1"></div>
+    </div>
+    <div class="qi" id="h2"><div class="qt">2. ¿CAN Marco trabajar desde casa el jueves?</div>
+      <div class="opts">
+        <button class="ob" onclick="ans('h2',this,false)">No, no puede</button>
+        <button class="ob" onclick="ans('h2',this,true)">Sí, pero debe estar disponible a las 10 am</button>
+        <button class="ob" onclick="ans('h2',this,false)">Sí, sin condiciones</button>
+        <button class="ob" onclick="ans('h2',this,false)">No se menciona</button>
+      </div><div class="fb" id="fb-h2"></div>
+    </div>
+    <div class="qi" id="h3"><div class="qt">3. ¿Qué SHOULD incluir Marco en el reporte?</div>
+      <div class="opts">
+        <button class="ob" onclick="ans('h3',this,false)">Fotos del equipo</button>
+        <button class="ob" onclick="ans('h3',this,true)">Los números del mes pasado</button>
+        <button class="ob" onclick="ans('h3',this,false)">El presupuesto del año</button>
+        <button class="ob" onclick="ans('h3',this,false)">Una presentación en PowerPoint</button>
+      </div><div class="fb" id="fb-h3"></div>
+    </div>
+    <div class="qi" id="h4"><div class="qt">4. ¿Qué le recomienda (SHOULD) la jefa a Marco al final?</div>
+      <div class="opts">
+        <button class="ob" onclick="ans('h4',this,false)">Trabajar más horas</button>
+        <button class="ob" onclick="ans('h4',this,false)">Llegar más temprano</button>
+        <button class="ob" onclick="ans('h4',this,true)">Tomarse sus días de vacaciones</button>
+        <button class="ob" onclick="ans('h4',this,false)">Hacer una presentación</button>
+      </div><div class="fb" id="fb-h4"></div>
+    </div>
+    <div class="scard" id="sc-hwlis"></div>
+  </div>
+
+  <!-- TAREA READING -->
+  <div class="card">
+    <div class="sh">
+      <div class="shico" style="background:rgba(0,207,255,.06);border-color:rgba(0,207,255,.2)">📖</div>
+      <div>
+        <div class="shmeta">TAREA · Parte 2 de 3</div>
+        <div class="shtitle" style="color:var(--neon-b)">READING</div>
+      </div>
+    </div>
+    <div class="box bx-b">
+      Lee el texto. Haz clic en las palabras resaltadas para escucharlas. <span class="rc">CAN</span> en verde · <span class="rs">SHOULD</span> en azul · <span class="rm">MUST</span> en morado. ¡Luego responde las preguntas!
+    </div>
+    <div class="rtext">
+      Hi, I'm Sofia. I'm a nurse and I want to share some important health tips.<br><br>
+      Everyone <span class="rm" onclick="spk('must')">must</span> <span onclick="spk('wash their hands before eating')" style="cursor:pointer">wash their hands before eating</span>. It's basic hygiene! <span onclick="spk('Everyone must wash their hands before eating.')" class="spkbtn purple">🔊</span><br><br>
+      You <span class="rs" onclick="spk('should')">should</span> <span onclick="spk('eat more vegetables and less sugar')" style="cursor:pointer">eat more vegetables and less sugar</span>. Your body will thank you. <span onclick="spk('You should eat more vegetables and less sugar.')" class="spkbtn blue">🔊</span><br><br>
+      If you smoke, you <span class="rs" onclick="spk('should')">should</span> <span onclick="spk('really try to quit')" style="cursor:pointer">really try to quit</span>. Your lungs <span class="rc" onclick="spk('can')">can</span> <span onclick="spk('recover a lot if you stop')" style="cursor:pointer">recover a lot if you stop</span>. <span onclick="spk('Your lungs can recover a lot if you stop.')" class="spkbtn">🔊</span><br><br>
+      And please — if you feel sick for more than three days, you <span class="rm" onclick="spk('must')">must</span> <span onclick="spk('see a doctor')" style="cursor:pointer">see a doctor</span>. Don't wait too long! <span onclick="spk('You must see a doctor. Do not wait too long.')" class="spkbtn purple">🔊</span><br><br>
+      Remember: you <span class="rc" onclick="spk('can')">can</span> <span onclick="spk('live a healthier life with small changes')" style="cursor:pointer">live a healthier life with small changes</span>. Start today! <span onclick="spk('You can live a healthier life with small changes.')" class="spkbtn">🔊</span>
+    </div>
+    <div class="box bx-y">
+      📖 <strong>Vocabulario:</strong><br>
+      <span onclick="spk('nurse')" class="spkbtn">🔊 nurse</span> = enfermera &nbsp;·&nbsp;
+      <span onclick="spk('hygiene')" class="spkbtn">🔊 hygiene</span> = higiene &nbsp;·&nbsp;
+      <span onclick="spk('vegetables')" class="spkbtn">🔊 vegetables</span> = verduras &nbsp;·&nbsp;
+      <span onclick="spk('quit')" class="spkbtn">🔊 quit</span> = dejar / renunciar &nbsp;·&nbsp;
+      <span onclick="spk('lungs')" class="spkbtn">🔊 lungs</span> = pulmones &nbsp;·&nbsp;
+      <span onclick="spk('recover')" class="spkbtn">🔊 recover</span> = recuperarse
+    </div>
+    <div class="qtag">// PREGUNTAS</div>
+    <div class="qi" id="hr1"><div class="qt">1. ¿Qué MUST hacer todos antes de comer? (obligación fuerte)</div>
+      <div class="opts">
+        <button class="ob" onclick="ans('hr1',this,false)">Hacer ejercicio</button>
+        <button class="ob" onclick="ans('hr1',this,true)">Lavarse las manos</button>
+        <button class="ob" onclick="ans('hr1',this,false)">Tomar vitaminas</button>
+        <button class="ob" onclick="ans('hr1',this,false)">Ver al médico</button>
+      </div><div class="fb" id="fb-hr1"></div>
+    </div>
+    <div class="qi" id="hr2"><div class="qt">2. ¿Qué CAN recuperarse si dejas de fumar?</div>
+      <div class="opts">
+        <button class="ob" onclick="ans('hr2',this,false)">El estómago</button>
+        <button class="ob" onclick="ans('hr2',this,false)">El corazón</button>
+        <button class="ob" onclick="ans('hr2',this,true)">Los pulmones (lungs)</button>
+        <button class="ob" onclick="ans('hr2',this,false)">La piel</button>
+      </div><div class="fb" id="fb-hr2"></div>
+    </div>
+    <div class="qi" id="hr3"><div class="qt">3. ¿Cuándo MUST ver a un médico según Sofía?</div>
+      <div class="opts">
+        <button class="ob" onclick="ans('hr3',this,false)">Cada mes</button>
+        <button class="ob" onclick="ans('hr3',this,true)">Si te sientes mal más de 3 días</button>
+        <button class="ob" onclick="ans('hr3',this,false)">Cuando tienes fiebre</button>
+        <button class="ob" onclick="ans('hr3',this,false)">Todos los lunes</button>
+      </div><div class="fb" id="fb-hr3"></div>
+    </div>
+    <div class="qi" id="hr4"><div class="qt">4. ¿Qué mensaje final da Sofía sobre vivir más sano?</div>
+      <div class="opts">
+        <button class="ob" onclick="ans('hr4',this,false)">Que es muy difícil y cuesta mucho</button>
+        <button class="ob" onclick="ans('hr4',this,false)">Que se necesita un médico para lograrlo</button>
+        <button class="ob" onclick="ans('hr4',this,true)">Que CAN vivir más sano con pequeños cambios</button>
+        <button class="ob" onclick="ans('hr4',this,false)">Que MUST cambiar todo de golpe</button>
+      </div><div class="fb" id="fb-hr4"></div>
+    </div>
+    <div class="scard" id="sc-hwread"></div>
+  </div>
+
+  <!-- TAREA WRITING -->
+  <div class="card">
+    <div class="sh">
+      <div class="shico" style="background:rgba(255,215,0,.06);border-color:rgba(255,215,0,.15)">✏️</div>
+      <div>
+        <div class="shmeta">TAREA · Parte 3 de 3</div>
+        <div class="shtitle" style="color:var(--neon-y)">WRITING</div>
+      </div>
+    </div>
+    <div class="box bx-y">
+      Completa con <strong style="color:var(--neon-g)">CAN</strong>, <strong style="color:var(--neon-b)">SHOULD</strong> o <strong style="color:var(--neon-p)">MUST</strong>. Haz clic en 🔊 para escuchar cada oración completa antes de decidir. ✏️
+    </div>
+    <div style="margin:20px 0">
+      <div class="wex">
+        <div class="wlabel"><div class="wnum">1</div>💭 Obligación: los visitantes tienen que registrarse a la entrada:</div>
+        <div class="wrow">
+          <span>All visitors</span><input class="blank bw-sm" id="hw1" placeholder="____"><span>sign in at the front desk.</span>
+          <span class="spkbtn purple" onclick="spk('All visitors must sign in at the front desk.')">🔊</span>
+        </div>
+      </div>
+      <div class="wex">
+        <div class="wlabel"><div class="wnum">2</div>💭 Habilidad: ella sabe tocar guitarra:</div>
+        <div class="wrow">
+          <span>She</span><input class="blank bw-sm" id="hw2" placeholder="____"><span>play the guitar really well.</span>
+          <span class="spkbtn" onclick="spk('She can play the guitar really well.')">🔊</span>
+        </div>
+      </div>
+      <div class="wex">
+        <div class="wlabel"><div class="wnum">3</div>💭 Consejo: le dices a tu papá que coma menos sal:</div>
+        <div class="wrow">
+          <span>Dad, you</span><input class="blank bw-sm" id="hw3" placeholder="____"><span>eat less salt. It's not good for you.</span>
+          <span class="spkbtn blue" onclick="spk('Dad, you should eat less salt. It is not good for you.')">🔊</span>
+        </div>
+      </div>
+      <div class="wex">
+        <div class="wlabel"><div class="wnum">4</div>💭 Permiso: preguntas si puedes entrar:</div>
+        <div class="wrow">
+          <input class="blank bw-sm" id="hw4" placeholder="____"><span>I come in?</span>
+          <span class="spkbtn" onclick="spk('Can I come in?')">🔊</span>
+        </div>
+      </div>
+      <div class="wex">
+        <div class="wlabel"><div class="wnum">5</div>💭 Es obligatorio usar casco en la construcción:</div>
+        <div class="wrow">
+          <span>Workers</span><input class="blank bw-sm" id="hw5" placeholder="____"><span>wear a helmet at all times.</span>
+          <span class="spkbtn purple" onclick="spk('Workers must wear a helmet at all times.')">🔊</span>
+        </div>
+      </div>
+      <div class="wex">
+        <div class="wlabel"><div class="wnum">6</div>💭 Recomendación: le dices a alguien que llegue más temprano:</div>
+        <div class="wrow">
+          <span>You</span><input class="blank bw-sm" id="hw6" placeholder="____"><span>arrive earlier next time.</span>
+          <span class="spkbtn blue" onclick="spk('You should arrive earlier next time.')">🔊</span>
+        </div>
+      </div>
+      <div class="wex">
+        <div class="wlabel"><div class="wnum">7</div>💭 Preguntas si el equipo puede reunirse mañana:</div>
+        <div class="wrow">
+          <input class="blank bw-sm" id="hw7" placeholder="____"><span>the team meet tomorrow?</span>
+          <span class="spkbtn" onclick="spk('Can the team meet tomorrow?')">🔊</span>
+        </div>
+      </div>
+    </div>
+    <div style="display:flex;gap:11px;flex-wrap:wrap;align-items:center">
+      <button class="btn-chk" onclick="checkW('hw')">✅ VERIFICAR</button>
+      <button class="btn-rst" onclick="resetW('hw')">↺ LIMPIAR</button>
+    </div>
+    <div class="scard" id="sc-hwwrit"></div>
+  </div>
+
+  <!-- COMPLETION -->
+  <div class="compcard">
+    <div class="comp-e">🚀</div>
+    <div class="comp-t">CLASE COMPLETADA</div>
+    <div class="comp-p">
+      ¡Muy bien! Hoy aprendieron los tres verbos modales más importantes del inglés cotidiano.<br><br>
+      <strong style="color:var(--neon-g)">CAN</strong> — poder / ser capaz de / pedir permiso<br>
+      <strong style="color:var(--neon-b)">SHOULD</strong> — deber / debería / dar consejos<br>
+      <strong style="color:var(--neon-p)">MUST</strong> — tener que / obligación fuerte / certeza<br><br>
+      <em style="color:var(--muted)">💡 Consejo: intenten usar estos verbos en conversaciones del día a día — con el trabajo, en casa, con amigos. Cuanto más los usen, más naturales se volverán.</em>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:20px">
+      <span onclick="spk('I can do this!')" class="spkbtn" style="cursor:pointer;font-size:.8rem">🔊 I can do this!</span>
+      <span onclick="spk('We should practice every day.')" class="spkbtn blue" style="cursor:pointer;font-size:.8rem">🔊 We should practice every day.</span>
+      <span onclick="spk('You must keep going!')" class="spkbtn purple" style="cursor:pointer;font-size:.8rem">🔊 You must keep going!</span>
+    </div>
+  </div>
+
+  <div class="nav">
+    <button class="btn-back" onclick="go(6)">← WRITING</button>
+    <button class="btn-go" onclick="go(0)">↺ REPASAR</button>
+  </div>
+</div>
+
+</div><!-- /wrap -->
+
+<script>
+// ═══ NAV ═══
+const LABELS=['INICIO','CAN','SHOULD','MUST','LISTENING','READING','WRITING','TAREA'];
+const TOTAL=8; let cur=0;
+function go(n){
+  document.getElementById('s'+cur).classList.remove('active');
+  cur=n; document.getElementById('s'+n).classList.add('active');
+  document.getElementById('pfil').style.width=((n/(TOTAL-1))*100)+'%';
+  buildSteps(); window.scrollTo({top:0,behavior:'smooth'});
+}
+function buildSteps(){
+  const r=document.getElementById('stepsRow'); r.innerHTML='';
+  for(let i=0;i<TOTAL;i++){
+    const w=document.createElement('div'); w.className='st'; w.onclick=()=>go(i);
+    const d=document.createElement('div'); d.className='sdot'+(i===cur?' active':i<cur?' done':'');
+    const l=document.createElement('div'); l.className='slbl'; l.textContent=LABELS[i];
+    w.appendChild(d); w.appendChild(l); r.appendChild(w);
+  }
+}
+buildSteps();
+
+// ═══ TIMER ═══
+let secs=60*60;
+setInterval(()=>{
+  if(secs>0) secs--;
+  const m=Math.floor(secs/60),s=secs%60;
+  const el=document.getElementById('clk');
+  el.textContent=String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');
+  if(secs===0){el.style.borderColor='var(--muted)';el.style.color='var(--muted)';el.style.boxShadow='none';}
+},1000);
+
+// ═══ SPEECH ═══
+function spk(text){
+  if(!('speechSynthesis' in window)) return;
+  window.speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(text);
+  u.lang='en-US'; u.rate=0.82; u.pitch=1;
+  const vv=window.speechSynthesis.getVoices();
+  const v=vv.find(x=>x.lang==='en-US'&&/female|samantha|karen|victoria/i.test(x.name))||
+           vv.find(x=>x.lang==='en-US')||vv.find(x=>x.lang.startsWith('en'));
+  if(v) u.voice=v;
+  window.speechSynthesis.speak(u);
+}
+if('speechSynthesis' in window) window.speechSynthesis.onvoiceschanged=()=>window.speechSynthesis.getVoices();
+
+// ═══ AUDIO PLAYERS ═══
+const AUDS={
+  1:`Hey Leo, we must clean the garage today. It's a mess! ...Ugh, can we do it tomorrow, Dad? I have plans. ...No, we can't. Mom said we must do it before Sunday. ...Okay okay. But after that, can I go to Jake's house? ...Sure. But you should finish your homework first. ...I already did! I finished it last night. ...Really? Great! Then you can go. But you must be home by 9. ...Deal. Hey Dad, you should also take a break today. You look tired. ...Ha! Maybe you're right. I should relax a little.`,
+  2:`Good morning, Marco. You must send me the report by Friday. ...Of course. Can I send it by email? ...Yes, you can. You should also include the numbers from last month. ...Sure. Oh, and, can I work from home on Thursday? ...That's fine. But you must be available for the ten a.m. video call. ...No problem. I can do that easily. ...Great. And Marco, you should take your vacation days soon. You haven't taken any this year! ...Ha, you're right. I should do that. Thanks!`
+};
+const playing={};
+function playAud(id){
+  if(!('speechSynthesis' in window)){alert('⚠️ Usa Chrome, Edge o Safari para el audio.');return;}
+  if(playing[id]){window.speechSynthesis.cancel();stopUI(id);return;}
+  window.speechSynthesis.cancel();
+  [1,2].forEach(i=>{if(i!==id&&playing[i])stopUI(i);});
+  const u=new SpeechSynthesisUtterance(AUDS[id]);
+  u.lang='en-US'; u.rate=0.82; u.pitch=1;
+  const vv=window.speechSynthesis.getVoices();
+  const v=vv.find(x=>x.lang==='en-US'&&/female|samantha|karen|victoria/i.test(x.name))||
+           vv.find(x=>x.lang==='en-US')||vv.find(x=>x.lang.startsWith('en'));
+  if(v) u.voice=v;
+  u.onstart=()=>{playing[id]=true;startUI(id);};
+  u.onend=u.onerror=()=>{playing[id]=false;stopUI(id);};
+  window.speechSynthesis.speak(u);
+}
+function startUI(id){
+  document.getElementById('pb'+id).textContent='⏸';
+  document.getElementById('ast'+id).innerHTML='<span class="pls"></span>PLAYING...';
+  document.querySelectorAll('#wf'+id+' .wb').forEach(b=>b.classList.add('on'));
+}
+function stopUI(id){
+  document.getElementById('pb'+id).textContent='▶';
+  document.getElementById('ast'+id).textContent='READY 🎵';
+  document.querySelectorAll('#wf'+id+' .wb').forEach(b=>b.classList.remove('on'));
+  playing[id]=false;
+}
+function togTr(id){
+  const el=document.getElementById(id); el.classList.toggle('show');
+  el.previousElementSibling.textContent=el.classList.contains('show')?'// OCULTAR TRANSCRIPCIÓN':'// VER TRANSCRIPCIÓN';
+}
+
+// ═══ QUIZ ═══
+const qscores={};
+const GROUPS={'sc-lis':['q1','q2','q3','q4'],'sc-read':['r1','r2','r3','r4'],'sc-hwlis':['h1','h2','h3','h4'],'sc-hwread':['hr1','hr2','hr3','hr4']};
+function ans(qid,btn,ok){
+  const el=document.getElementById(qid);
+  if(el.classList.contains('correct')||el.classList.contains('incorrect'))return;
+  el.querySelectorAll('.ob').forEach(b=>b.disabled=true);
+  el.classList.add(ok?'correct':'incorrect');
+  btn.classList.add(ok?'ok':'no');
+  document.getElementById('fb-'+qid).textContent=ok?'✅ Correcto. ¡Bien!':'❌ No es correcto. Vuelve a escuchar o leer para encontrar la respuesta.';
+  qscores[qid]=ok?1:0;
+  for(const [sc,qs] of Object.entries(GROUPS)){
+    if(qs.includes(qid)&&qs.every(q=>qscores[q]!==undefined))showScore(sc,qs);
+  }
+}
+function showScore(scId,qs){
+  const c=qs.reduce((a,q)=>a+(qscores[q]||0),0),t=qs.length;
+  const el=document.getElementById(scId); el.classList.add('show');
+  const e=c===t?'🏆':c>=t/2?'👍':'💪';
+  const m=c===t?'¡Perfecto! Todas correctas.':c>=t/2?'¡Buen trabajo! Sigue así.':'¡Sigue intentando! Repasa el material.';
+  el.innerHTML=`<div class="slbl">${e} RESULTADO</div><div class="snum">${c}/${t}</div><div class="slbl">${m}</div>`;
+}
+
+// ═══ WRITING ═══
+const WA={
+  cls:{cw1:['can'],cw2:['must'],cw3:['should'],cw4:['can'],cw5:['must'],cw6:['should'],cw7:['can']},
+  hw:{hw1:['must'],hw2:['can'],hw3:['should'],hw4:['can'],hw5:['must'],hw6:['should'],hw7:['can']}
+};
+const WSC={cls:'sc-writ',hw:'sc-hwwrit'};
+function checkW(set){
+  const wa=WA[set]; let c=0,t=Object.keys(wa).length;
+  Object.entries(wa).forEach(([id,vals])=>{
+    const inp=document.getElementById(id);
+    const v=inp.value.trim().toLowerCase();
+    inp.classList.remove('ok','no');
+    if(vals.includes(v)){inp.classList.add('ok');c++;}
+    else inp.classList.add('no');
+  });
+  const el=document.getElementById(WSC[set]); el.classList.add('show');
+  const e=c===t?'🏆':c>=t/2?'👍':'💪';
+  const m=c===t?'¡Perfecto! Todo correcto.':c>=t/2?'¡Buen trabajo! Revisa las marcadas en rojo.':'¡Sigue practicando! Repasa CAN, SHOULD y MUST.';
+  el.innerHTML=`<div class="slbl">${e} RESULTADO</div><div class="snum">${c}/${t}</div><div class="slbl">${m}</div>`;
+}
+function resetW(set){
+  Object.keys(WA[set]).forEach(id=>{const inp=document.getElementById(id);inp.value='';inp.classList.remove('ok','no');});
+  document.getElementById(WSC[set]).classList.remove('show');
+}
+</script>
+</body>
+</html>
